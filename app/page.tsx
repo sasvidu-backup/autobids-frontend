@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import Link from "next/link"
+import Image from "next/image"
 
 // Mock data for featured listings
 const featuredListings = [
@@ -116,7 +117,7 @@ function ListingCard({ listing }: { listing: (typeof featuredListings)[0] }) {
   return (
     <Card className="overflow-hidden hover:shadow-lg transition-shadow">
       <div className="relative">
-        <img src={listing.images[0] || "/placeholder.svg"} alt={listing.title} className="w-full h-48 object-cover" />
+        <Image src={listing.images[0] || "/placeholder.svg"} alt={listing.title} className="w-full h-48 object-cover" />
         <div className="absolute top-2 left-2 flex gap-2">
           {listing.certified && <Badge className="bg-green-600 hover:bg-green-700">🚗 Platform Certified</Badge>}
           <Badge variant={listing.auctionType === "No-Reserve" ? "destructive" : "secondary"}>
@@ -220,7 +221,7 @@ export default function HomePage() {
       {/* Hero Section */}
       <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl md:text-6xl font-bold mb-6">Sri Lanka's Premier Car Auction Platform</h1>
+          <h1 className="text-4xl md:text-6xl font-bold mb-6">Sri Lanka&apos;s Premier Car Auction Platform</h1>
           <p className="text-xl mb-8 max-w-2xl mx-auto">
             Bid on quality vehicles with confidence. Real-time auctions, certified inspections, and legal protection.
           </p>
@@ -275,7 +276,7 @@ export default function HomePage() {
           <div className="flex justify-between items-center mb-8">
             <div>
               <h2 className="text-3xl font-bold text-gray-900">🔥 Hot Listings</h2>
-              <p className="text-gray-600 mt-2">Ending soon - don't miss out!</p>
+              <p className="text-gray-600 mt-2">Ending soon - don&apos;t miss out!</p>
             </div>
 
             <div className="flex gap-4">
@@ -368,7 +369,7 @@ export default function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
               <h3 className="text-xl font-bold mb-4">Autobids</h3>
-              <p className="text-gray-400">Sri Lanka's most trusted online car auction platform</p>
+              <p className="text-gray-400">Sri Lanka&apos;s most trusted online car auction platform</p>
             </div>
 
             <div>

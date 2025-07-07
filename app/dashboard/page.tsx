@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import Link from "next/link"
+import Image from "next/image"
 
 // Mock user data
 const userData = {
@@ -267,7 +268,7 @@ export default function DashboardPage() {
                   <Card key={bid.id}>
                     <CardContent className="p-6">
                       <div className="flex gap-4">
-                        <img
+                        <Image
                           src={bid.image || "/placeholder.svg"}
                           alt={bid.title}
                           className="w-24 h-16 object-cover rounded"
@@ -316,7 +317,7 @@ export default function DashboardPage() {
                 <CardContent className="p-12 text-center">
                   <Car className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                   <h3 className="text-lg font-semibold text-gray-900 mb-2">No Active Bids</h3>
-                  <p className="text-gray-600 mb-4">You haven't placed any bids yet.</p>
+                  <p className="text-gray-600 mb-4">You haven&apos;t placed any bids yet.</p>
                   <Link href="/auctions">
                     <Button>Browse Auctions</Button>
                   </Link>
@@ -336,7 +337,7 @@ export default function DashboardPage() {
                 <Card key={item.id}>
                   <CardContent className="p-6">
                     <div className="flex gap-4">
-                      <img
+                      <Image
                         src={item.image || "/placeholder.svg"}
                         alt={item.title}
                         className="w-24 h-16 object-cover rounded"
@@ -390,7 +391,7 @@ export default function DashboardPage() {
               <Card key={auction.id}>
                 <CardContent className="p-6">
                   <div className="flex gap-4">
-                    <img
+                    <Image
                       src={auction.image || "/placeholder.svg"}
                       alt={auction.title}
                       className="w-24 h-16 object-cover rounded"

@@ -23,6 +23,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Checkbox } from "@/components/ui/checkbox"
 import Link from "next/link"
+import Image from "next/image"
 
 // Mock listing data
 const listing = {
@@ -174,7 +175,11 @@ function BiddingPanel() {
 
           <div className="border-t pt-3">
             <div className="flex items-center space-x-2 mb-3">
-              <Checkbox id="auto-bid" checked={autoBidEnabled} onCheckedChange={setAutoBidEnabled} />
+              <Checkbox
+                id="auto-bid"
+                checked={autoBidEnabled}
+                onCheckedChange={(checked) => setAutoBidEnabled(checked === true)}
+              />
               <label htmlFor="auto-bid" className="text-sm font-medium">
                 Enable Auto-Bidding
               </label>
@@ -189,7 +194,7 @@ function BiddingPanel() {
                   onChange={(e) => setMaxBid(e.target.value)}
                 />
                 <div className="text-xs text-gray-500 mt-1">
-                  We'll bid automatically up to this amount in Rs. 100,000 increments
+                  We&apos;ll bid automatically up to this amount in Rs. 100,000 increments
                 </div>
               </div>
             )}
@@ -209,7 +214,7 @@ function BiddingPanel() {
         <Alert className="bg-blue-50 border-blue-200">
           <CheckCircle className="h-4 w-4 text-blue-600" />
           <AlertDescription className="text-blue-800">
-            <strong>Buyer Protection:</strong> Credit card pre-authorization required. Buyer's fee (2.5-3.5%) applies
+            <strong>Buyer Protection:</strong> Credit card pre-authorization required. Buyer&apos;s fee (2.5-3.5%) applies
             only if you win.
           </AlertDescription>
         </Alert>
@@ -287,7 +292,7 @@ export default function ListingPage() {
             <Card>
               <CardContent className="p-0">
                 <div className="relative">
-                  <img
+                  <Image
                     src={listing.images[selectedImage] || "/placeholder.svg"}
                     alt={listing.title}
                     className="w-full h-96 object-cover rounded-t-lg"
@@ -317,7 +322,7 @@ export default function ListingPage() {
                           selectedImage === index ? "border-blue-500" : "border-gray-200"
                         }`}
                       >
-                        <img
+                        <Image
                           src={image || "/placeholder.svg"}
                           alt={`${listing.title} ${index + 1}`}
                           className="w-full h-full object-cover"
