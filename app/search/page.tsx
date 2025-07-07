@@ -5,7 +5,7 @@ import { Search, SlidersHorizontal, Grid, List, ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Slider } from "@/components/ui/slider"
@@ -28,7 +28,7 @@ const searchResults = [
     currentBid: 4200000,
     auctionType: "Reserve",
     endTime: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
-    images: ["/placeholder.svg?height=200&width=300"],
+    images: ["/placeholder.svg"],
     certified: true,
     watchers: 24,
     bids: 12,
@@ -46,7 +46,7 @@ const searchResults = [
     currentBid: 5800000,
     auctionType: "No-Reserve",
     endTime: new Date(Date.now() + 5 * 60 * 60 * 1000),
-    images: ["/placeholder.svg?height=200&width=300"],
+    images: ["/placeholder.svg"],
     certified: false,
     watchers: 18,
     bids: 8,
@@ -64,7 +64,7 @@ const searchResults = [
     currentBid: 7200000,
     auctionType: "Reserve",
     endTime: new Date(Date.now() + 1 * 24 * 60 * 60 * 1000),
-    images: ["/placeholder.svg?height=200&width=300"],
+    images: ["/placeholder.svg"],
     certified: true,
     watchers: 31,
     bids: 15,
@@ -391,6 +391,8 @@ export default function SearchPage() {
                       <Image
                         src={listing.images[0] || "/placeholder.svg"}
                         alt={listing.title}
+                        width={300}
+                        height={200}
                         className={`object-cover ${viewMode === "list" ? "w-full h-32" : "w-full h-48"}`}
                       />
                       <div className="absolute top-2 left-2 flex gap-2">

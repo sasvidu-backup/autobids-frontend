@@ -41,10 +41,10 @@ const listing = {
   auctionType: "Reserve",
   endTime: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
   images: [
-    "/placeholder.svg?height=400&width=600",
-    "/placeholder.svg?height=400&width=600",
-    "/placeholder.svg?height=400&width=600",
-    "/placeholder.svg?height=400&width=600",
+    "/placeholder.svg",
+    "/placeholder.svg",
+    "/placeholder.svg",
+    "/placeholder.svg",
   ],
   certified: true,
   watchers: 24,
@@ -295,6 +295,8 @@ export default function ListingPage() {
                   <Image
                     src={listing.images[selectedImage] || "/placeholder.svg"}
                     alt={listing.title}
+                    width={600}
+                    height={400}
                     className="w-full h-96 object-cover rounded-t-lg"
                   />
                   <div className="absolute top-4 right-4 bg-black/70 text-white px-3 py-1 rounded-full text-sm">
@@ -325,6 +327,8 @@ export default function ListingPage() {
                         <Image
                           src={image || "/placeholder.svg"}
                           alt={`${listing.title} ${index + 1}`}
+                          width={600}
+                          height={400}
                           className="w-full h-full object-cover"
                         />
                       </button>

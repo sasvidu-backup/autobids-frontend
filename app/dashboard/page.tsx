@@ -6,7 +6,7 @@ import { useState } from "react"
 import { Bell, Car, Clock, Eye, Heart, TrendingUp, User, Wallet, AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import Link from "next/link"
@@ -32,7 +32,7 @@ const activeBids = [
     myBid: 5600000,
     endTime: new Date(Date.now() + 5 * 60 * 60 * 1000),
     status: "outbid",
-    image: "/placeholder.svg?height=100&width=150",
+    image: "/placeholder.svg",
   },
   {
     id: 2,
@@ -41,7 +41,7 @@ const activeBids = [
     myBid: 7200000,
     endTime: new Date(Date.now() + 1 * 24 * 60 * 60 * 1000),
     status: "winning",
-    image: "/placeholder.svg?height=100&width=150",
+    image: "/placeholder.svg",
   },
 ]
 
@@ -53,7 +53,7 @@ const watchedItems = [
     currentBid: 4200000,
     endTime: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
     watchers: 24,
-    image: "/placeholder.svg?height=100&width=150",
+    image: "/placeholder.svg",
   },
   {
     id: 4,
@@ -61,7 +61,7 @@ const watchedItems = [
     currentBid: 6500000,
     endTime: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
     watchers: 18,
-    image: "/placeholder.svg?height=100&width=150",
+    image: "/placeholder.svg",
   },
 ]
 
@@ -75,7 +75,7 @@ const wonAuctions = [
     total: 3296000,
     wonDate: "2024-11-15",
     status: "payment_pending",
-    image: "/placeholder.svg?height=100&width=150",
+    image: "/placeholder.svg",
   },
 ]
 
@@ -271,6 +271,8 @@ export default function DashboardPage() {
                         <Image
                           src={bid.image || "/placeholder.svg"}
                           alt={bid.title}
+                          width={150}
+                          height={100}
                           className="w-24 h-16 object-cover rounded"
                         />
                         <div className="flex-1">
@@ -340,6 +342,8 @@ export default function DashboardPage() {
                       <Image
                         src={item.image || "/placeholder.svg"}
                         alt={item.title}
+                        width={150}
+                        height={100}
                         className="w-24 h-16 object-cover rounded"
                       />
                       <div className="flex-1">
@@ -394,6 +398,8 @@ export default function DashboardPage() {
                     <Image
                       src={auction.image || "/placeholder.svg"}
                       alt={auction.title}
+                      width={150}
+                      height={100}
                       className="w-24 h-16 object-cover rounded"
                     />
                     <div className="flex-1">
