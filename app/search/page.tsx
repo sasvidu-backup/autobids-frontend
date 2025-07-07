@@ -11,6 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Slider } from "@/components/ui/slider"
 import { Separator } from "@/components/ui/separator"
 import Link from "next/link"
+import Image from "next/image"
 
 // Mock search results
 const searchResults = [
@@ -71,7 +72,7 @@ const searchResults = [
 ]
 
 const makes = ["Toyota", "Honda", "BMW", "Nissan", "Mazda", "Mitsubishi", "Suzuki"]
-const models = ["Prius", "Civic", "320i", "Leaf", "Axela", "Lancer", "Swift"]
+// const models = ["Prius", "Civic", "320i", "Leaf", "Axela", "Lancer", "Swift"]
 const locations = ["Colombo", "Kandy", "Galle", "Negombo", "Kurunegala", "Anuradhapura"]
 
 export default function SearchPage() {
@@ -306,13 +307,21 @@ export default function SearchPage() {
                     <label className="text-sm font-medium mb-3 block">Special Filters</label>
                     <div className="space-y-2">
                       <div className="flex items-center space-x-2">
-                        <Checkbox id="certified-only" checked={certifiedOnly} onCheckedChange={setCertifiedOnly} />
+                        <Checkbox
+                          id="certified-only"
+                          checked={certifiedOnly}
+                          onCheckedChange={(checked) => setCertifiedOnly(checked === true)}
+                        />
                         <label htmlFor="certified-only" className="text-sm">
                           Platform Certified Only
                         </label>
                       </div>
                       <div className="flex items-center space-x-2">
-                        <Checkbox id="no-reserve-only" checked={noReserveOnly} onCheckedChange={setNoReserveOnly} />
+                        <Checkbox
+                          id="no-reserve-only"
+                          checked={noReserveOnly}
+                          onCheckedChange={(checked) => setNoReserveOnly(checked === true)}
+                        />
                         <label htmlFor="no-reserve-only" className="text-sm">
                           No-Reserve Auctions Only
                         </label>
@@ -379,7 +388,7 @@ export default function SearchPage() {
                 <Card key={listing.id} className="overflow-hidden hover:shadow-lg transition-shadow">
                   <div className={viewMode === "list" ? "flex" : ""}>
                     <div className={`relative ${viewMode === "list" ? "w-48 flex-shrink-0" : ""}`}>
-                      <img
+                      <Image
                         src={listing.images[0] || "/placeholder.svg"}
                         alt={listing.title}
                         className={`object-cover ${viewMode === "list" ? "w-full h-32" : "w-full h-48"}`}
