@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import Link from "next/link"
 import Image from "next/image"
+import SignInGoogleBtn from "@/components/ux/SignInGoogleBtn"
 
 // Mock data for featured listings
 const featuredListings = [
@@ -207,9 +208,7 @@ export default function HomePage() {
                 <Calendar className="h-4 w-4 mr-2" />
                 Schedule
               </Button>
-              <Button variant="outline" size="sm">
-                Sign In with Google
-              </Button>
+              <SignInGoogleBtn />
               <Link href="/dashboard">
                 <Button size="sm">Dashboard</Button>
               </Link>
