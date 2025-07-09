@@ -5,13 +5,12 @@ import {getAuth, GoogleAuthProvider} from "firebase/auth";
 // Your web app's Firebase configuration
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyBSy4BgbBXnCgXu3LGDDxr38JtbZAdOZ2M",
-  authDomain: "autobids-e5bde.firebaseapp.com",
-  projectId: "autobids-e5bde",
-  storageBucket: "autobids-e5bde.firebasestorage.app",
-  messagingSenderId: "42577459683",
-  appId: "1:42577459683:web:8641bc5a1485c0e53748d6",
-  measurementId: "G-5GKWZYBFY6",
+  apiKey: "AIzaSyDRyWJ29mrrAvMn1opEum6Oq0wLy8amJrg",
+  authDomain: "autobidslk-c0b75.firebaseapp.com",
+  projectId: "autobidslk-c0b75",
+  storageBucket: "autobidslk-c0b75.firebasestorage.app",
+  messagingSenderId: "487035473367",
+  appId: "1:487035473367:web:af0cfdbf21d41b1b7e8f92"
 };
 
 // Initialize Firebase
