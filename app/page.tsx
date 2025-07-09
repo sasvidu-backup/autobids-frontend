@@ -5,10 +5,11 @@ import { Search, Filter, Clock, Eye, Heart, MapPin, Fuel, Settings, Calendar } f
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import Link from "next/link"
 import Image from "next/image"
+import SignInGoogleBtn from "@/components/ux/SignInGoogleBtn"
 
 // Mock data for featured listings
 const featuredListings = [
@@ -26,7 +27,7 @@ const featuredListings = [
     reservePrice: 4500000,
     auctionType: "Reserve",
     endTime: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000), // 2 days from now
-    images: ["/placeholder.svg?height=300&width=400"],
+    images: ["/placeholder.svg"],
     certified: true,
     watchers: 24,
     bids: 12,
@@ -45,7 +46,7 @@ const featuredListings = [
     reservePrice: null,
     auctionType: "No-Reserve",
     endTime: new Date(Date.now() + 5 * 60 * 60 * 1000), // 5 hours from now
-    images: ["/placeholder.svg?height=300&width=400"],
+    images: ["/placeholder.svg"],
     certified: false,
     watchers: 18,
     bids: 8,
@@ -64,7 +65,7 @@ const featuredListings = [
     reservePrice: 7500000,
     auctionType: "Reserve",
     endTime: new Date(Date.now() + 1 * 24 * 60 * 60 * 1000), // 1 day from now
-    images: ["/placeholder.svg?height=300&width=400"],
+    images: ["/placeholder.svg"],
     certified: true,
     watchers: 31,
     bids: 15,
@@ -117,7 +118,7 @@ function ListingCard({ listing }: { listing: (typeof featuredListings)[0] }) {
   return (
     <Card className="overflow-hidden hover:shadow-lg transition-shadow">
       <div className="relative">
-        <Image src={listing.images[0] || "/placeholder.svg"} alt={listing.title} className="w-full h-48 object-cover" />
+        <Image src={listing.images[0] || "/placeholder.svg"} alt={listing.title} width={400} height={300} className="w-full h-48 object-cover" />
         <div className="absolute top-2 left-2 flex gap-2">
           {listing.certified && <Badge className="bg-green-600 hover:bg-green-700">🚗 Platform Certified</Badge>}
           <Badge variant={listing.auctionType === "No-Reserve" ? "destructive" : "secondary"}>
@@ -207,9 +208,7 @@ export default function HomePage() {
                 <Calendar className="h-4 w-4 mr-2" />
                 Schedule
               </Button>
-              <Button variant="outline" size="sm">
-                Sign In with Google
-              </Button>
+              <SignInGoogleBtn />
               <Link href="/dashboard">
                 <Button size="sm">Dashboard</Button>
               </Link>
