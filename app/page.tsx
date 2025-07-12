@@ -10,75 +10,78 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import Link from "next/link"
 import Image from "next/image"
 import SignInGoogleBtn from "@/components/ux/SignInGoogleBtn"
+import axios from "axios";
 
-// Mock data for featured listings
-const featuredListings = [
-  {
-    id: 1,
-    title: "2019 Toyota Prius Hybrid",
-    make: "Toyota",
-    model: "Prius",
-    year: 2019,
-    mileage: "45,000 km",
-    transmission: "Auto",
-    fuel: "Hybrid",
-    location: "Colombo",
-    currentBid: 4200000,
-    reservePrice: 4500000,
-    auctionType: "Reserve",
-    endTime: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000), // 2 days from now
-    images: ["/placeholder.svg"],
-    certified: true,
-    watchers: 24,
-    bids: 12,
-  },
-  {
-    id: 2,
-    title: "2020 Honda Civic",
-    make: "Honda",
-    model: "Civic",
-    year: 2020,
-    mileage: "32,000 km",
-    transmission: "Manual",
-    fuel: "Petrol",
-    location: "Kandy",
-    currentBid: 5800000,
-    reservePrice: null,
-    auctionType: "No-Reserve",
-    endTime: new Date(Date.now() + 5 * 60 * 60 * 1000), // 5 hours from now
-    images: ["/placeholder.svg"],
-    certified: false,
-    watchers: 18,
-    bids: 8,
-  },
-  {
-    id: 3,
-    title: "2018 BMW 320i",
-    make: "BMW",
-    model: "320i",
-    year: 2018,
-    mileage: "68,000 km",
-    transmission: "Auto",
-    fuel: "Petrol",
-    location: "Galle",
-    currentBid: 7200000,
-    reservePrice: 7500000,
-    auctionType: "Reserve",
-    endTime: new Date(Date.now() + 1 * 24 * 60 * 60 * 1000), // 1 day from now
-    images: ["/placeholder.svg"],
-    certified: true,
-    watchers: 31,
-    bids: 15,
-  },
-]
+interface DisplayListing {
+  id: string;
+  title: string;
+  make: string;
+  model: string;
+  year: number;
+  mileage: string;
+  transmission: string;
+  fuel: string;
+  location: {
+    id: string;
+    district: string;
+  };
+  currentBid: number;
+  reservePrice: number | null;
+  auctionType: string;
+  endTime: string;
+  images: { id: string; url: string; vehicleId: string }[];
+  certified: boolean;
+  watchers: number;
+  bids: number;
+}
 
-function CountdownTimer({ endTime }: { endTime: Date }) {
+interface Vehicle {
+  id: string;
+  sellerId: string;
+  makeId: string;
+  modelId: string;
+  year: number;
+  mileage: number;
+  transmission: string;
+  fuelType: string;
+  locationId: string;
+  condition: string;
+  description: string;
+  auctionType: string;
+  reservePrice: number | null;
+  isInspectionRequested: boolean;
+  certificationStatus: string;
+  inspectionReportUrl: string | null;
+  createdAt: string;
+  updatedAt: string;
+  isActive: boolean;
+  make: {
+    id: string;
+    name: string;
+  };
+  model: {
+    id: string;
+    name: string;
+    makeId: string;
+  };
+  location: {
+    id: string;
+    district: string;
+  };
+  photos: {
+    id: string;
+    url: string;
+    vehicleId: string;
+  }[];
+}
+
+function CountdownTimer({ endTime }: { endTime: string }) {
   const [timeLeft, setTimeLeft] = useState("")
 
   useEffect(() => {
     const timer = setInterval(() => {
       const now = new Date().getTime()
-      const distance = endTime.getTime() - now
+      const distance = new Date(endTime).getTime() - now
 
       if (distance < 0) {
         setTimeLeft("Auction Ended")
@@ -110,7 +113,7 @@ function CountdownTimer({ endTime }: { endTime: Date }) {
   )
 }
 
-function ListingCard({ listing }: { listing: (typeof featuredListings)[0] }) {
+function ListingCard({ listing }: { listing: DisplayListing }) {
   const formatPrice = (price: number) => {
     return `Rs. ${(price / 1000000).toFixed(1)}M`
   }
@@ -118,7 +121,7 @@ function ListingCard({ listing }: { listing: (typeof featuredListings)[0] }) {
   return (
     <Card className="overflow-hidden hover:shadow-lg transition-shadow">
       <div className="relative">
-        <Image src={listing.images[0] || "/placeholder.svg"} alt={listing.title} width={400} height={300} className="w-full h-48 object-cover" />
+        <Image src={listing.images && listing.images.length > 0 ? listing.images[0].url : "/placeholder.svg"} alt={listing.title} width={400} height={300} className="w-full h-48 object-cover" />
         <div className="absolute top-2 left-2 flex gap-2">
           {listing.certified && <Badge className="bg-green-600 hover:bg-green-700">🚗 Platform Certified</Badge>}
           <Badge variant={listing.auctionType === "No-Reserve" ? "destructive" : "secondary"}>
@@ -131,7 +134,7 @@ function ListingCard({ listing }: { listing: (typeof featuredListings)[0] }) {
           </Button>
         </div>
         <div className="absolute bottom-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-xs">
-          {listing.images.length} photos
+          {listing.images?.length || 0} photos
         </div>
       </div>
 
@@ -148,7 +151,7 @@ function ListingCard({ listing }: { listing: (typeof featuredListings)[0] }) {
               </span>
               <span className="flex items-center gap-1">
                 <MapPin className="h-3 w-3" />
-                {listing.location}
+                {listing.location.district}
               </span>
             </div>
           </div>
@@ -179,6 +182,55 @@ function ListingCard({ listing }: { listing: (typeof featuredListings)[0] }) {
 export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState("")
   const [sortBy, setSortBy] = useState("ending-soon")
+  const [featuredListings, setFeaturedListings] = useState<DisplayListing[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+  useEffect(() => {
+    axios
+      .get(`${API_URL}/vehicles`)
+      .then((res) => {
+        const mappedListings: DisplayListing[] = res.data.map((vehicle: Vehicle) => ({
+          id: vehicle.id,
+          title: `${vehicle.year} ${vehicle.make.name} ${vehicle.model.name}`,
+          make: vehicle.make.name,
+          model: vehicle.model.name,
+          year: vehicle.year,
+          mileage: `${vehicle.mileage.toLocaleString()} km`,
+          transmission: vehicle.transmission.charAt(0).toUpperCase() + vehicle.transmission.slice(1).toLowerCase(),
+          fuel: vehicle.fuelType.charAt(0).toUpperCase() + vehicle.fuelType.slice(1).toLowerCase(),
+          location: vehicle.location,
+          currentBid: 0, // Placeholder, as not available in provided data
+          reservePrice: vehicle.reservePrice,
+          auctionType: vehicle.auctionType.replace(/_/g, '-').toLowerCase().split('-').map((word: string) => word.charAt(0).toUpperCase() + word.slice(1)).join('-'),
+          endTime: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // Placeholder, 7 days from now
+          images: vehicle.photos.map(photo => {
+            try {
+              const urlParams = new URLSearchParams(new URL(photo.url).search);
+              const mediaUrl = urlParams.get('mediaurl');
+              return { ...photo, url: mediaUrl || photo.url };
+            } catch (e) {
+              console.error("Error parsing image URL:", e);
+              return photo;
+            }
+          }),
+          certified: vehicle.certificationStatus === "CERTIFIED",
+          watchers: 0, // Placeholder
+          bids: 0, // Placeholder
+        }));
+        setFeaturedListings(mappedListings);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message);
+        setLoading(false);
+      });
+  }, []);
+
+  if (loading) return <div>Loading featured listings...</div>;
+  if (error) return <div>Error loading featured listings: {error}</div>;
 
   return (
     <div className="min-h-screen bg-gray-50">
