@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import axios from "axios";
+import { useEffect, useState } from 'react';
+import axios from 'axios';
 
 export default function HomePage() {
   const [data, setData] = useState<any>(null);
@@ -9,8 +9,7 @@ export default function HomePage() {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
   useEffect(() => {
-    axios
-      .get(`${API_URL}/vehicles`)
+    axios.get(`${API_URL}/users`)
       .then((res) => {
         setData(res.data);
       })
@@ -23,7 +22,7 @@ export default function HomePage() {
   if (!data) return <div>Loading...</div>;
 
   return (
-    <main style={{ padding: "2rem" }}>
+    <main style={{ padding: '2rem' }}>
       <h1>Response from localhost:8080</h1>
       <pre>{JSON.stringify(data, null, 2)}</pre>
     </main>
