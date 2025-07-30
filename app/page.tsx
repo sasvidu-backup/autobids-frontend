@@ -1,24 +1,13 @@
-"use client"
-
-import { useState, useEffect } from "react"
-import { Search, Filter, Clock, Heart, Settings, Calendar } from "lucide-react"
+import { Clock, Heart, Settings, Calendar, Filter } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import Link from "next/link"
 import SignInGoogleBtn from "@/components/ux/SignInGoogleBtn"
-import ListingCard from "@/components/ux/ListingCard";
-import { useVehicleData } from "@/components/backend/vehicles";
+import SearchBar from "@/components/Homepage/SearchBar";
+import SortBy from "@/components/Homepage/SortBy";
+import FeaturedListings from "@/components/Homepage/FeaturedListings";
 
 export default function HomePage() {
-  const [searchQuery, setSearchQuery] = useState("")
-  const [sortBy, setSortBy] = useState("ending-soon")
-  const { vehicles: featuredListings, loading, error } = useVehicleData();
-
-  if (loading) return <div>Loading featured listings...</div>;
-  if (error) return <div>Error loading featured listings: {error}</div>;
-
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
@@ -65,22 +54,7 @@ export default function HomePage() {
           </p>
 
           {/* Search Bar */}
-          <div className="max-w-4xl mx-auto">
-            <div className="flex gap-2 bg-white rounded-lg p-2">
-              <div className="flex-1 flex">
-                <Input
-                  placeholder="Search by make, model, or keyword..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="border-0 focus-visible:ring-0 text-gray-900"
-                />
-              </div>
-              <Button size="lg" className="px-8">
-                <Search className="h-5 w-5 mr-2" />
-                Search
-              </Button>
-            </div>
-          </div>
+          <SearchBar />
         </div>
       </section>
 
@@ -118,17 +92,7 @@ export default function HomePage() {
             </div>
 
             <div className="flex gap-4">
-              <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-48">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ending-soon">🕒 Ending Soon</SelectItem>
-                  <SelectItem value="newest">Newest Listings</SelectItem>
-                  <SelectItem value="price-low">Price: Low to High</SelectItem>
-                  <SelectItem value="price-high">Price: High to Low</SelectItem>
-                </SelectContent>
-              </Select>
+              <SortBy />
 
               <Link href="/search">
                 <Button variant="outline">
@@ -139,11 +103,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {featuredListings.map((listing) => (
-              <ListingCard key={listing.id} listing={listing} />
-            ))}
-          </div>
+          <FeaturedListings />
 
           <div className="text-center mt-12">
             <Link href="/auctions">
