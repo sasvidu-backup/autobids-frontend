@@ -12,64 +12,7 @@ import { Slider } from "@/components/ui/slider"
 import { Separator } from "@/components/ui/separator"
 import Link from "next/link"
 import Image from "next/image"
-
-// Mock search results
-const searchResults = [
-  {
-    id: 1,
-    title: "2019 Toyota Prius Hybrid",
-    make: "Toyota",
-    model: "Prius",
-    year: 2019,
-    mileage: "45,000 km",
-    transmission: "Auto",
-    fuel: "Hybrid",
-    location: "Colombo",
-    currentBid: 4200000,
-    auctionType: "Reserve",
-    endTime: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
-    images: ["/placeholder.svg"],
-    certified: true,
-    watchers: 24,
-    bids: 12,
-  },
-  {
-    id: 2,
-    title: "2020 Honda Civic",
-    make: "Honda",
-    model: "Civic",
-    year: 2020,
-    mileage: "32,000 km",
-    transmission: "Manual",
-    fuel: "Petrol",
-    location: "Kandy",
-    currentBid: 5800000,
-    auctionType: "No-Reserve",
-    endTime: new Date(Date.now() + 5 * 60 * 60 * 1000),
-    images: ["/placeholder.svg"],
-    certified: false,
-    watchers: 18,
-    bids: 8,
-  },
-  {
-    id: 3,
-    title: "2018 BMW 320i",
-    make: "BMW",
-    model: "320i",
-    year: 2018,
-    mileage: "68,000 km",
-    transmission: "Auto",
-    fuel: "Petrol",
-    location: "Galle",
-    currentBid: 7200000,
-    auctionType: "Reserve",
-    endTime: new Date(Date.now() + 1 * 24 * 60 * 60 * 1000),
-    images: ["/placeholder.svg"],
-    certified: true,
-    watchers: 31,
-    bids: 15,
-  },
-]
+import { useVehicleData } from "@/components/backend/vehicles";
 
 const makes = ["Toyota", "Honda", "BMW", "Nissan", "Mazda", "Mitsubishi", "Suzuki"]
 // const models = ["Prius", "Civic", "320i", "Leaf", "Axela", "Lancer", "Swift"]
@@ -87,6 +30,7 @@ export default function SearchPage() {
   const [selectedLocations, setSelectedLocations] = useState<string[]>([])
   const [certifiedOnly, setCertifiedOnly] = useState(false)
   const [noReserveOnly, setNoReserveOnly] = useState(false)
+  const { vehicles: searchResults, loading, error } = useVehicleData();
 
   const formatPrice = (price: number) => {
     return `Rs. ${(price / 1000000).toFixed(1)}M`
@@ -123,6 +67,9 @@ export default function SearchPage() {
       setSelectedLocations(selectedLocations.filter((l) => l !== location))
     }
   }
+
+  if (loading) return <div>Loading search results...</div>;
+  if (error) return <div>Error loading search results: {error}</div>;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -389,7 +336,7 @@ export default function SearchPage() {
                   <div className={viewMode === "list" ? "flex" : ""}>
                     <div className={`relative ${viewMode === "list" ? "w-48 flex-shrink-0" : ""}`}>
                       <Image
-                        src={listing.images[0] || "/placeholder.svg"}
+                        src={listing.images && listing.images.length > 0 ? listing.images[0].url : "/placeholder.svg"}
                         alt={listing.title}
                         width={300}
                         height={200}
@@ -416,7 +363,7 @@ export default function SearchPage() {
                             <span>{listing.mileage}</span>
                             <span>{listing.transmission}</span>
                             <span>{listing.fuel}</span>
-                            <span>{listing.location}</span>
+                            <span>{listing.location.district}</span>
                           </div>
                         </div>
 

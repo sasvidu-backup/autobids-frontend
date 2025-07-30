@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
+import { useState, useEffect } from "react";
 import {
   ArrowLeft,
   Heart,
@@ -14,130 +14,114 @@ import {
   Camera,
   Play,
   MessageCircle,
-} from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Checkbox } from "@/components/ui/checkbox"
-import Link from "next/link"
-import Image from "next/image"
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Checkbox } from "@/components/ui/checkbox";
+import Link from "next/link";
+import Image from "next/image";
+import { useParams } from "next/navigation";
+import axios from "axios";
+import { Vehicle } from "@/types";
 
-// Mock listing data
-const listing = {
-  id: 1,
-  title: "2019 Toyota Prius Hybrid",
-  make: "Toyota",
-  model: "Prius",
-  year: 2019,
-  mileage: "45,000 km",
-  transmission: "Auto",
-  fuel: "Hybrid",
-  location: "Colombo",
-  currentBid: 4200000,
-  reservePrice: 4500000,
-  auctionType: "Reserve",
-  endTime: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
-  images: [
-    "/placeholder.svg",
-    "/placeholder.svg",
-    "/placeholder.svg",
-    "/placeholder.svg",
-  ],
-  certified: true,
-  watchers: 24,
-  bids: 12,
-  description:
-    "Well-maintained Toyota Prius in excellent condition. Single owner, full service history available. Recent major service completed. No accidents, clean title.",
-  features: [
-    "Hybrid Engine",
-    "Automatic Transmission",
-    "Air Conditioning",
-    "Power Steering",
-    "Electric Windows",
-    "Central Locking",
-    "ABS Brakes",
-    "Airbags",
-  ],
+// Define a more detailed listing type for this page
+interface ListingDetails extends Vehicle {
+  title: string;
+  currentBid: number;
+  endTime: Date;
+  watchers: number;
+  bids: number;
+  features: string[];
   seller: {
-    name: "John Perera",
-    rating: 4.8,
-    totalSales: 12,
-  },
-  bidHistory: [
-    { amount: 4200000, bidder: "User***123", time: "2 minutes ago" },
-    { amount: 4100000, bidder: "Buyer***456", time: "15 minutes ago" },
-    { amount: 4000000, bidder: "User***789", time: "1 hour ago" },
-    { amount: 3900000, bidder: "Auto***321", time: "2 hours ago" },
-  ],
+    name: string;
+    rating: number;
+    totalSales: number;
+  };
+  bidHistory: {
+    amount: number;
+    bidder: string;
+    time: string;
+  }[];
 }
 
 function CountdownTimer({ endTime }: { endTime: Date }) {
-  const [timeLeft, setTimeLeft] = useState("")
-  const [isUrgent, setIsUrgent] = useState(false)
+  const [timeLeft, setTimeLeft] = useState("");
+  const [isUrgent, setIsUrgent] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => {
-      const now = new Date().getTime()
-      const distance = endTime.getTime() - now
+      const now = new Date().getTime();
+      const distance = endTime.getTime() - now;
 
       if (distance < 0) {
-        setTimeLeft("Auction Ended")
-        return
+        setTimeLeft("Auction Ended");
+        return;
       }
 
-      const days = Math.floor(distance / (1000 * 60 * 60 * 24))
-      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
-      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60))
-      const seconds = Math.floor((distance % (1000 * 60)) / 1000)
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor(
+        (distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)
+      );
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
       // Mark as urgent if less than 1 hour left
-      setIsUrgent(distance < 60 * 60 * 1000)
+      setIsUrgent(distance < 60 * 60 * 1000);
 
       if (days > 0) {
-        setTimeLeft(`${days}d ${hours}h ${minutes}m`)
+        setTimeLeft(`${days}d ${hours}h ${minutes}m`);
       } else if (hours > 0) {
-        setTimeLeft(`${hours}h ${minutes}m ${seconds}s`)
+        setTimeLeft(`${hours}h ${minutes}m ${seconds}s`);
       } else {
-        setTimeLeft(`${minutes}m ${seconds}s`)
+        setTimeLeft(`${minutes}m ${seconds}s`);
       }
-    }, 1000)
+    }, 1000);
 
-    return () => clearInterval(timer)
-  }, [endTime])
+    return () => clearInterval(timer);
+  }, [endTime]);
 
   return (
     <div
-      className={`flex items-center gap-2 text-lg font-bold ${isUrgent ? "text-red-600 animate-pulse" : "text-orange-600"}`}
+      className={`flex items-center gap-2 text-lg font-bold ${
+        isUrgent ? "text-red-600 animate-pulse" : "text-orange-600"
+      }`}
     >
       <Clock className="h-5 w-5" />
       {timeLeft}
-      {isUrgent && <span className="text-sm font-normal">(🕒 Auction Ends Soon!)</span>}
+      {isUrgent && (
+        <span className="text-sm font-normal">(🕒 Auction Ends Soon!)</span>
+      )}
     </div>
-  )
+  );
 }
 
-function BiddingPanel() {
-  const [bidAmount, setBidAmount] = useState("")
-  const [maxBid, setMaxBid] = useState("")
-  const [autoBidEnabled, setAutoBidEnabled] = useState(false)
-  const [isWatching, setIsWatching] = useState(false)
+function BiddingPanel({ listing }: { listing: ListingDetails }) {
+  const [bidAmount, setBidAmount] = useState("");
+  const [maxBid, setMaxBid] = useState("");
+  const [autoBidEnabled, setAutoBidEnabled] = useState(false);
+  const [isWatching, setIsWatching] = useState(false);
 
   const formatPrice = (price: number) => {
-    return `Rs. ${(price / 1000000).toFixed(1)}M`
-  }
+    return `Rs. ${(price / 1000000).toFixed(1)}M`;
+  };
 
-  const minBid = listing.currentBid + 100000 // Rs. 100,000 increment
+  const minBid = listing.currentBid + 100000; // Rs. 100,000 increment
 
   return (
     <Card className="sticky top-4">
       <CardHeader>
         <div className="flex justify-between items-start">
           <div>
-            <div className="text-3xl font-bold text-green-600">{formatPrice(listing.currentBid)}</div>
-            <div className="text-sm text-gray-600">Current bid • {listing.bids} bids</div>
+            <div className="text-3xl font-bold text-green-600">
+              {formatPrice(listing.currentBid)}
+            </div>
+            <div className="text-sm text-gray-600">
+              Current bid • {listing.bids} bids
+            </div>
           </div>
           <div className="text-right">
             <CountdownTimer endTime={listing.endTime} />
@@ -150,10 +134,12 @@ function BiddingPanel() {
       </CardHeader>
 
       <CardContent className="space-y-4">
-        {listing.auctionType === "Reserve" && (
+        {listing.auctionType === "Reserve" && listing.reservePrice && (
           <Alert>
             <AlertTriangle className="h-4 w-4" />
-            <AlertDescription>Reserve price: {formatPrice(listing.reservePrice)} (not yet met)</AlertDescription>
+            <AlertDescription>
+              Reserve price: {formatPrice(listing.reservePrice)} (not yet met)
+            </AlertDescription>
           </Alert>
         )}
 
@@ -166,7 +152,9 @@ function BiddingPanel() {
               value={bidAmount}
               onChange={(e) => setBidAmount(e.target.value)}
             />
-            <div className="text-xs text-gray-500 mt-1">Minimum bid: {formatPrice(minBid)}</div>
+            <div className="text-xs text-gray-500 mt-1">
+              Minimum bid: {formatPrice(minBid)}
+            </div>
           </div>
 
           <Button className="w-full" size="lg">
@@ -178,7 +166,9 @@ function BiddingPanel() {
               <Checkbox
                 id="auto-bid"
                 checked={autoBidEnabled}
-                onCheckedChange={(checked) => setAutoBidEnabled(checked === true)}
+                onCheckedChange={(checked) =>
+                  setAutoBidEnabled(checked === true)
+                }
               />
               <label htmlFor="auto-bid" className="text-sm font-medium">
                 Enable Auto-Bidding
@@ -194,15 +184,24 @@ function BiddingPanel() {
                   onChange={(e) => setMaxBid(e.target.value)}
                 />
                 <div className="text-xs text-gray-500 mt-1">
-                  We&apos;ll bid automatically up to this amount in Rs. 100,000 increments
+                  We&apos;ll bid automatically up to this amount in Rs. 100,000
+                  increments
                 </div>
               </div>
             )}
           </div>
 
           <div className="flex gap-2">
-            <Button variant="outline" className="flex-1 bg-transparent" onClick={() => setIsWatching(!isWatching)}>
-              <Heart className={`h-4 w-4 mr-2 ${isWatching ? "fill-current text-red-500" : ""}`} />
+            <Button
+              variant="outline"
+              className="flex-1 bg-transparent"
+              onClick={() => setIsWatching(!isWatching)}
+            >
+              <Heart
+                className={`h-4 w-4 mr-2 ${
+                  isWatching ? "fill-current text-red-500" : ""
+                }`}
+              />
               {isWatching ? "Watching" : "Watch"}
             </Button>
             <Button variant="outline" size="icon">
@@ -214,21 +213,80 @@ function BiddingPanel() {
         <Alert className="bg-blue-50 border-blue-200">
           <CheckCircle className="h-4 w-4 text-blue-600" />
           <AlertDescription className="text-blue-800">
-            <strong>Buyer Protection:</strong> Credit card pre-authorization required. Buyer&apos;s fee (2.5-3.5%) applies
-            only if you win.
+            <strong>Buyer Protection:</strong> Credit card pre-authorization
+            required. Buyer&apos;s fee (2.5-3.5%) applies only if you win.
           </AlertDescription>
         </Alert>
       </CardContent>
     </Card>
-  )
+  );
 }
 
 export default function ListingPage() {
-  const [selectedImage, setSelectedImage] = useState(0)
+  const [listing, setListing] = useState<ListingDetails | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedImage, setSelectedImage] = useState(0);
+  const params = useParams();
+  const id = params.id;
+
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+  useEffect(() => {
+    if (!id) return;
+
+    axios
+      .get(`${API_URL}/vehicles/${id}`)
+      .then((res) => {
+        const vehicle: Vehicle = res.data;
+        const transformedListing: ListingDetails = {
+          ...vehicle,
+          title: `${vehicle.year} ${vehicle.make.name} ${vehicle.model.name}`,
+          photos: vehicle.photos.map((photo) => {
+            try {
+              const urlParams = new URLSearchParams(new URL(photo.url).search);
+              const mediaUrl = urlParams.get("mediaurl");
+              return { ...photo, url: mediaUrl || photo.url };
+            } catch (e) {
+              console.error("Error parsing image URL:", e);
+              return photo;
+            }
+          }),
+          currentBid: 0, // Placeholder
+          endTime: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000), // Placeholder
+          watchers: 0, // Placeholder
+          bids: 0, // Placeholder
+          features: [
+            // Placeholder
+            "Hybrid Engine",
+            "Automatic Transmission",
+            "Air Conditioning",
+            "Power Steering",
+          ],
+          seller: {
+            // Placeholder
+            name: "John Doe",
+            rating: 4.8,
+            totalSales: 10,
+          },
+          bidHistory: [], // Placeholder
+        };
+        setListing(transformedListing);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message);
+        setLoading(false);
+      });
+  }, [id, API_URL]);
 
   const formatPrice = (price: number) => {
-    return `Rs. ${(price / 1000000).toFixed(1)}M`
-  }
+    return `Rs. ${(price / 1000000).toFixed(1)}M`;
+  };
+
+  if (loading) return <div>Loading listing details...</div>;
+  if (error) return <div>Error: {error}</div>;
+  if (!listing) return <div>Listing not found.</div>;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -265,25 +323,37 @@ export default function ListingPage() {
             {/* Title and Badges */}
             <div>
               <div className="flex gap-2 mb-3">
-                {listing.certified && <Badge className="bg-green-600 hover:bg-green-700">🚗 Platform Certified</Badge>}
-                <Badge variant={listing.auctionType === "No-Reserve" ? "destructive" : "secondary"}>
-                  {listing.auctionType}
+                {listing.certificationStatus === "CERTIFIED" && (
+                  <Badge className="bg-green-600 hover:bg-green-700">
+                    🚗 Platform Certified
+                  </Badge>
+                )}
+                <Badge
+                  variant={
+                    listing.auctionType === "NO_RESERVE"
+                      ? "destructive"
+                      : "secondary"
+                  }
+                >
+                  {listing.auctionType.replace(/_/g, " ")}
                 </Badge>
                 <Badge variant="outline">🔥 Hot Listing</Badge>
               </div>
 
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">{listing.title}</h1>
+              <h1 className="text-3xl font-bold text-gray-900 mb-2">
+                {listing.title}
+              </h1>
 
               <div className="flex items-center gap-6 text-gray-600">
-                <span>{listing.mileage}</span>
+                <span>{listing.mileage.toLocaleString()} km</span>
                 <span>{listing.transmission}</span>
                 <span className="flex items-center gap-1">
                   <Fuel className="h-4 w-4" />
-                  {listing.fuel}
+                  {listing.fuelType}
                 </span>
                 <span className="flex items-center gap-1">
                   <MapPin className="h-4 w-4" />
-                  {listing.location}
+                  {listing.location.district}
                 </span>
               </div>
             </div>
@@ -293,14 +363,18 @@ export default function ListingPage() {
               <CardContent className="p-0">
                 <div className="relative">
                   <Image
-                    src={listing.images[selectedImage] || "/placeholder.svg"}
+                    src={
+                      listing.photos[selectedImage]?.url || "/placeholder.svg"
+                    }
                     alt={listing.title}
                     width={600}
                     height={400}
                     className="w-full h-96 object-cover rounded-t-lg"
                   />
                   <div className="absolute top-4 right-4 bg-black/70 text-white px-3 py-1 rounded-full text-sm">
-                    {selectedImage + 1} / {listing.images.length}
+                    {listing?.photos?.length > 0
+                      ? `${selectedImage + 1} / ${listing.photos.length}`
+                      : `0 / 0`}
                   </div>
                   <div className="absolute bottom-4 right-4 flex gap-2">
                     <Button size="sm" variant="secondary">
@@ -316,16 +390,18 @@ export default function ListingPage() {
 
                 <div className="p-4">
                   <div className="flex gap-2 overflow-x-auto">
-                    {listing.images.map((image, index) => (
+                    {listing.photos.map((photo, index) => (
                       <button
-                        key={index}
+                        key={photo.id}
                         onClick={() => setSelectedImage(index)}
                         className={`flex-shrink-0 w-20 h-16 rounded border-2 overflow-hidden ${
-                          selectedImage === index ? "border-blue-500" : "border-gray-200"
+                          selectedImage === index
+                            ? "border-blue-500"
+                            : "border-gray-200"
                         }`}
                       >
                         <Image
-                          src={image || "/placeholder.svg"}
+                          src={photo.url || "/placeholder.svg"}
                           alt={`${listing.title} ${index + 1}`}
                           width={600}
                           height={400}
@@ -350,26 +426,34 @@ export default function ListingPage() {
               <TabsContent value="description" className="space-y-4">
                 <Card>
                   <CardContent className="p-6">
-                    <p className="text-gray-700 leading-relaxed">{listing.description}</p>
+                    <p className="text-gray-700 leading-relaxed">
+                      {listing.description}
+                    </p>
 
                     <div className="mt-6 grid grid-cols-2 gap-4 text-sm">
                       <div>
-                        <span className="font-medium">Make:</span> {listing.make}
+                        <span className="font-medium">Make:</span>{" "}
+                        {listing.make.name}
                       </div>
                       <div>
-                        <span className="font-medium">Model:</span> {listing.model}
+                        <span className="font-medium">Model:</span>{" "}
+                        {listing.model.name}
                       </div>
                       <div>
-                        <span className="font-medium">Year:</span> {listing.year}
+                        <span className="font-medium">Year:</span>{" "}
+                        {listing.year}
                       </div>
                       <div>
-                        <span className="font-medium">Mileage:</span> {listing.mileage}
+                        <span className="font-medium">Mileage:</span>{" "}
+                        {listing.mileage.toLocaleString()} km
                       </div>
                       <div>
-                        <span className="font-medium">Transmission:</span> {listing.transmission}
+                        <span className="font-medium">Transmission:</span>{" "}
+                        {listing.transmission}
                       </div>
                       <div>
-                        <span className="font-medium">Fuel Type:</span> {listing.fuel}
+                        <span className="font-medium">Fuel Type:</span>{" "}
+                        {listing.fuelType}
                       </div>
                     </div>
                   </CardContent>
@@ -395,15 +479,28 @@ export default function ListingPage() {
                 <Card>
                   <CardContent className="p-6">
                     <div className="space-y-3">
-                      {listing.bidHistory.map((bid, index) => (
-                        <div key={index} className="flex justify-between items-center py-2 border-b last:border-b-0">
-                          <div>
-                            <div className="font-medium">{formatPrice(bid.amount)}</div>
-                            <div className="text-sm text-gray-500">{bid.bidder}</div>
+                      {listing.bidHistory.length > 0 ? (
+                        listing.bidHistory.map((bid, index) => (
+                          <div
+                            key={index}
+                            className="flex justify-between items-center py-2 border-b last:border-b-0"
+                          >
+                            <div>
+                              <div className="font-medium">
+                                {formatPrice(bid.amount)}
+                              </div>
+                              <div className="text-sm text-gray-500">
+                                {bid.bidder}
+                              </div>
+                            </div>
+                            <div className="text-sm text-gray-500">
+                              {bid.time}
+                            </div>
                           </div>
-                          <div className="text-sm text-gray-500">{bid.time}</div>
-                        </div>
-                      ))}
+                        ))
+                      ) : (
+                        <p>No bids yet.</p>
+                      )}
                     </div>
                   </CardContent>
                 </Card>
@@ -435,7 +532,7 @@ export default function ListingPage() {
 
           {/* Bidding Panel */}
           <div>
-            <BiddingPanel />
+            <BiddingPanel listing={listing} />
 
             {/* Seller Info */}
             <Card className="mt-6">
@@ -450,11 +547,15 @@ export default function ListingPage() {
                   </div>
                   <div className="flex justify-between">
                     <span>Rating:</span>
-                    <span className="font-medium">⭐ {listing.seller.rating}/5</span>
+                    <span className="font-medium">
+                      ⭐ {listing.seller.rating}/5
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Total Sales:</span>
-                    <span className="font-medium">{listing.seller.totalSales} vehicles</span>
+                    <span className="font-medium">
+                      {listing.seller.totalSales} vehicles
+                    </span>
                   </div>
                 </div>
               </CardContent>
@@ -463,5 +564,5 @@ export default function ListingPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }
